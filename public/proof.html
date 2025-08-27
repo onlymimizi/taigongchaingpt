@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>TaigongChain 凭证查询</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;padding:16px;max-width:720px;margin:auto}
+    input,button{font-size:16px;padding:8px;margin:4px 0}
+    .card{border:1px solid #ddd;border-radius:8px;padding:12px;margin-top:12px}
+    .ok{color:green}.err{color:#b00}
+    code{word-break:break-all}
+  </style>
+</head>
+<body>
+  <h1>链上凭证查询</h1>
+  <p>输入 proofId（0x 开头 32 字节哈希）查询 ProofRegistry 中的凭证。</p>
+  <input id="proofId" placeholder="0x..." style="width:100%" />
+  <button id="btn">查询</button>
+
+  <div id="result" class="card" style="display:none"></div>
+
+  <script>
+    const btn = document.getElementById('btn');
+    const proofIdInput = document.getElementById('proofId');
+    const result = document.getElementById('result');
+
+    btn.onclick = async () => {
+      const proofId = proofIdInput.value.trim();
+      if (!proofId.startsWith('0x') || proofId.length !== 66) {
+        alert('请输入合法的 proofId（0x + 64 hex）');
+        return;
+      }
+      result.style.display = 'block';
+      result.innerHTML = '查询中...';
+      try {
+        const resp = await fetch('/proof/' + encodeURIComponent(proofId));
+        const data = await resp.json();
+        if (data.error) throw new Error(data.error);
+        result.innerHTML = `
+          <div class="${data.exists ? 'ok' : 'err'}">${data.exists ? '已登记' : '未找到凭证'}</div>
+          <div>提交人: <code>${data.submitter}</code></div>
+          <div>SBT ID: <code>${data.sbtId}</code></div>
+          <div>CID: <code>${data.cid}</code></div>
+          <div>内容哈希: <code>${data.contentHash}</code></div>
+          <div>时间戳: <code>${data.timestamp}</code></div>
+          ${data.cid ? `<div><a href="https://ipfs.io/ipfs/${data.cid.replace('ipfs://','')}" target="_blank">打开 IPFS</a></div>` : ''}
+        `;
+      } catch (e) {
+        result.innerHTML = '<span class="err">查询失败：' + e.message + '</span>';
+      }
+    };
+  </script>
+</body>
+</html>

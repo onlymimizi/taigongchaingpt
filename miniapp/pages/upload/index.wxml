@@ -1,0 +1,31 @@
+<view class="container">
+  <view class="card">
+    <view class="title">上链凭证提交</view>
+    <view class="kv">
+      <view>SBT ID</view>
+      <view><input class="input" placeholder="请输入你的 SBT ID" bindinput="onInputSbtId" value="{{sbtId}}" /></view>
+    </view>
+    <view class="row" style="margin-top:16rpx;">
+      <button class="btn" bindtap="onPickImage">选择图片</button>
+      <button class="btn" bindtap="onUpload" wx:if="{{filePath}}">上传到 IPFS</button>
+    </view>
+    <view wx:if="{{filePath}}" style="margin-top:16rpx;">
+      <image mode="widthFix" style="width:100%;border-radius:12rpx;border:1rpx solid #eee" src="{{filePath}}" />
+    </view>
+
+    <view class="kv" wx:if="{{uploaded}}" style="margin-top:16rpx;">
+      <view>CID</view><view class="code">{{uploaded.cid}}</view>
+      <view>内容哈希</view><view class="code">{{uploaded.contentHash}}</view>
+    </view>
+
+    <button class="btn" style="margin-top:16rpx;" bindtap="onSubmitProof" wx:if="{{uploaded}}">提交凭证上链</button>
+    <view class="ok" style="margin-top:12rpx;">{{status}}</view>
+  </view>
+
+  <view class="card">
+    <view class="title">说明</view>
+    <view>1. 登录后在“上传”页选择图片，先上传到 IPFS 获取 CID 与内容哈希</view>
+    <view>2. 输入你的 SBT ID，点击“提交凭证上链”</view>
+    <view>3. 可在“验真”页通过扫码 proofId 或直接上传图片核验</view>
+  </view>
+</view>

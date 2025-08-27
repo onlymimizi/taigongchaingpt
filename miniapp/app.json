@@ -1,0 +1,21 @@
+{
+  "pages": [
+    "pages/login/index",
+    "pages/upload/index",
+    "pages/verify/index",
+    "pages/cert/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "TaigongChain",
+    "navigationBarBackgroundColor": "#0a84ff",
+    "navigationBarTextStyle": "white",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "permission": {
+    "scope.camera": {
+      "desc": "用于二维码扫码验证"
+    }
+  }
+}

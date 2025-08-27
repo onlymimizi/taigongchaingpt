@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>TaigongChain 证书查询</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;padding:16px;max-width:800px;margin:auto;background:#fafafa}
+    h1{font-size:22px;margin:8px 0}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    input{flex:1;font-size:16px;padding:10px;border:1px solid #ddd;border-radius:8px;background:#fff}
+    button{font-size:16px;padding:10px 14px;border:0;border-radius:8px;background:#0a84ff;color:#fff;cursor:pointer}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .card{border:1px solid #e5e7eb;border-radius:12px;background:#fff;padding:14px;margin-top:14px}
+    .kv{display:grid;grid-template-columns:140px 1fr;gap:6px 10px;align-items:center}
+    code{word-break:break-all;background:#f3f4f6;padding:2px 6px;border-radius:6px}
+    .ok{color:#047857}.err{color:#b91c1c}
+    img.preview{max-width:100%;border-radius:8px;border:1px solid #eee;margin-top:8px}
+    .meta{font-size:14px;color:#374151}
+  </style>
+</head>
+<body>
+  <h1>TaigongChain 证书查询</h1>
+  <p class="meta">输入地址查询其 Soulbound 证书（SBT）。需要后端已部署并配置 /sbt/of/:address 接口。</p>
+
+  <div class="row">
+    <input id="addr" placeholder="0x 开头的以太坊地址" />
+    <button id="btn">查询</button>
+  </div>
+
+  <div id="res" class="card" style="display:none"></div>
+
+  <script>
+    const $ = sel => document.querySelector(sel);
+    const btn = $('#btn');
+    const addr = $('#addr');
+    const res = $('#res');
+
+    function ipfsToHttp(uri){
+      if(!uri) return '';
+      if(uri.startsWith('ipfs://')){
+        return 'https://ipfs.io/ipfs/' + uri.replace('ipfs://','');
+      }
+      return uri;
+    }
+
+    async function fetchJson(url){
+      const r = await fetch(url, { cache: 'no-store' });
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }
+
+    btn.onclick = async () => {
+      const a = addr.value.trim();
+      if(!a.startsWith('0x') || a.length !== 42){
+        alert('请输入合法的以太坊地址');
+        return;
+      }
+      btn.disabled = true;
+      res.style.display = 'block';
+      res.innerHTML = '查询中...';
+      try{
+        const data = await fetchJson('/sbt/of/' + a);
+        if(data.error){
+          throw new Error(data.error);
+        }
+        if(!data.exists){
+          res.innerHTML = '<div class="err">未找到证书</div>';
+          btn.disabled = false;
+          return;
+        }
+        let metaHtml = '';
+        if(data.tokenURI){
+          const metaUrl = ipfsToHttp(data.tokenURI);
+          try{
+            const meta = await fetchJson(metaUrl);
+            const name = meta.name || '';
+            const desc = meta.description || '';
+            const imgUrl = ipfsToHttp(meta.image || '');
+            metaHtml = `
+              <div class="card" style="background:#fafcff">
+                <div class="kv">
+                  <div>名称</div><div>${name ? name : '<span class="meta">（无）</span>'}</div>
+                  <div>描述</div><div>${desc ? desc : '<span class="meta">（无）</span>'}</div>
+                  <div>图片</div><div>${imgUrl ? '<img class="preview" src="'+imgUrl+'" />' : '<span class="meta">（无）</span>'}</div>
+                </div>
+              </div>
+            `;
+          }catch(e){
+            metaHtml = `<div class="meta">元数据解析失败：${e.message}</div>`;
+          }
+        }
+
+        res.innerHTML = `
+          <div class="ok">已找到证书</div>
+          <div class="kv" style="margin-top:8px">
+            <div>Token ID</div><div><code>${data.tokenId}</code></div>
+            <div>Owner</div><div><code>${data.owner}</code></div>
+            <div>TokenURI</div><div><code>${data.tokenURI || '(无)'}</code></div>
+          </div>
+          ${metaHtml}
+        `;
+      }catch(e){
+        res.innerHTML = '<div class="err">查询失败：' + e.message + '</div>';
+      }finally{
+        btn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>

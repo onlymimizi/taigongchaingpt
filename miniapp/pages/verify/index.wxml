@@ -1,0 +1,36 @@
+<view class="container">
+  <view class="card">
+    <view class="title">凭证验真</view>
+    <view class="row">
+      <input class="input" placeholder="输入 proofId（0x+64hex）" value="{{proofId}}" bindinput="onInputProofId" />
+      <button class="btn" bindtap="onQuery">查询</button>
+      <button class="btn" bindtap="onScan">扫码</button>
+    </view>
+    <view wx:if="{{result}}" class="kv" style="margin-top:16rpx;">
+      <view>存在</view><view>{{result.exists ? '是' : '否'}}</view>
+      <view>提交人</view><view class="code">{{result.submitter}}</view>
+      <view>SBT ID</view><view class="code">{{result.sbtId}}</view>
+      <view>CID</view><view class="code">{{result.cid}}</view>
+      <view>内容哈希</view><view class="code">{{result.contentHash}}</view>
+      <view>时间戳</view><view class="code">{{result.timestamp}}</view>
+    </view>
+    <view class="ok" style="margin-top:12rpx;">{{status}}</view>
+  </view>
+
+  <view class="card">
+    <view class="title">上传图片校验</view>
+    <view class="row">
+      <button class="btn" bindtap="onPickImage">选择图片并校验</button>
+    </view>
+    <view wx:if="{{fileResult}}" class="kv" style="margin-top:16rpx;">
+      <view>匹配</view><view>{{fileResult.matched ? '是' : '否'}}</view>
+      <view>proofId</view><view class="code">{{fileResult.proofId || '-'}}</view>
+      <view>内容哈希</view><view class="code">{{fileResult.contentHash}}</view>
+      <view wx:if="{{fileResult.proof}}">
+        <view>提交人</view><view class="code">{{fileResult.proof.submitter}}</view>
+        <view>SBT ID</view><view class="code">{{fileResult.proof.sbtId}}</view>
+        <view>CID</view><view class="code">{{fileResult.proof.cid}}</view>
+      </view>
+    </view>
+  </view>
+</view>

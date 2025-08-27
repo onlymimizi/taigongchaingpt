@@ -1,0 +1,22 @@
+<view class="container">
+  <view class="card">
+    <view class="title">登录（演示“中传新”托管钱包）</view>
+    <view class="row">
+      <input class="input" placeholder="手机号（演示）" bindinput="onInputPhone" value="{{phone}}" />
+      <button class="btn" bindtap="onLogin">登录/注册</button>
+    </view>
+    <view class="kv" wx:if="{{user}}">
+      <view>UserID</view><view class="code">{{user.id}}</view>
+      <view>Address</view><view class="code">{{user.address}}</view>
+      <view>Token</view><view class="code">{{tokenPreview}}</view>
+    </view>
+    <view class="ok" wx:if="{{status}}">{{status}}</view>
+  </view>
+
+  <view class="card">
+    <view class="title">下一步</view>
+    <view>· 前往“上传”页：选择图片→上传到 IPFS→提交上链</view>
+    <view>· 前往“验真”页：扫码 proofId 或 直接上传图片核验</view>
+    <view>· 前往“证书”页：输入地址查询 SBT</view>
+  </view>
+</view>

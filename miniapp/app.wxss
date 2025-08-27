@@ -1,0 +1,10 @@
+page { background: #f7f8fa; }
+.container { padding: 24rpx; }
+.card { background:#fff; border:1rpx solid #eee; border-radius:16rpx; padding:24rpx; margin-top:24rpx; }
+.row { display:flex; align-items:center; gap:16rpx; }
+.input { border:1rpx solid #ddd; border-radius:12rpx; padding:16rpx; font-size:28rpx; background:#fff; flex:1; }
+.btn { background:#0a84ff; color:#fff; border-radius:12rpx; padding:16rpx 24rpx; }
+.kv { display:grid; grid-template-columns: 200rpx 1fr; gap: 12rpx 16rpx; }
+.code { word-break: break-all; background:#f3f4f6; padding: 6rpx 10rpx; border-radius: 8rpx; }
+.ok { color:#0a8f55; }
+.err { color:#b91c1c; }

@@ -1,0 +1,24 @@
+# 多阶段构建：在构建阶段编译 TypeScript，生产镜像仅包含运行时代码与生产依赖
+# 根目录需包含 package.json、tsconfig.json、server/ 目录
+
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+# 优先使用 npm ci，有锁文件时更快更稳定；否则回退 npm install
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+COPY tsconfig.json ./tsconfig.json
+COPY server ./server
+# 编译 server，输出 dist/server（由 server/tsconfig.json outDir 决定）
+RUN npx tsc -p server
+
+FROM node:20-alpine AS prod
+WORKDIR /app
+COPY package*.json ./
+# 只装生产依赖
+RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit=dev; fi
+# 拷贝编译产物
+COPY --from=build /app/dist/server ./dist/server
+ENV NODE_ENV=production
+EXPOSE 3000
+# 读取外部 .env（运行容器时用 --env-file 指定）
+CMD ["node", "dist/server/index.js"]

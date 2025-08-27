@@ -1,0 +1,47 @@
+# Node
+node_modules/
+logs/
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+
+# TypeScript builds
+dist/
+build/
+coverage/
+
+# Hardhat
+artifacts/
+cache/
+broadcast/
+typechain/
+typechain-types/
+
+# Next.js (root or web/)
+.next/
+out/
+web/.next/
+web/out/
+
+# Server builds (tsc/webpack output)
+server/dist/
+server/build/
+
+# Env files
+.env
+.env.local
+.env.*.local
+
+# IDE/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Misc
+*.swp
+
+# Explicit large files (scanned)
+web/node_modules/@next/swc-win32-x64-msvc/next-swc.win32-x64-msvc.node

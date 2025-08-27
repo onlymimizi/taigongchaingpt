@@ -1,0 +1,31 @@
+<view class="container">
+  <view class="card">
+    <view class="title">证书查询</view>
+    <view class="row">
+      <input class="input" placeholder="0x 开头地址" bindinput="onInputAddr" value="{{address}}" />
+      <button class="btn" bindtap="onQuery">查询</button>
+    </view>
+
+    <view class="kv" wx:if="{{cert}}" style="margin-top:16rpx;">
+      <view>存在</view><view>{{cert.exists ? '是' : '否'}}</view>
+      <view>Token ID</view><view class="code">{{cert.tokenId}}</view>
+      <view>Owner</view><view class="code">{{cert.owner || '-'}}</view>
+      <view>TokenURI</view><view class="code">{{cert.tokenURI || '-'}}</view>
+    </view>
+
+    <view class="card" wx:if="{{meta}}" style="margin-top:16rpx;">
+      <view class="title">元数据</view>
+      <view class="kv">
+        <view>名称</view><view>{{meta.name || meta.error || '-'}}</view>
+        <view>描述</view><view>{{meta.description || '-'}}</view>
+        <view>图片</view>
+        <view>
+          <image wx:if="{{meta.image}}" mode="widthFix" style="width:100%;border-radius:12rpx;border:1rpx solid #eee" src="{{meta.image.indexOf('ipfs://')===0?'https://ipfs.io/ipfs/'+meta.image.replace('ipfs://',''):meta.image}}" />
+          <view wx:else>-</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="ok" style="margin-top:12rpx;">{{status}}</view>
+  </view>
+</view>
